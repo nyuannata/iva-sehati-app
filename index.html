@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>IVA SEHATI - Triage Kanker Serviks</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#fdf2f8',
+                            100: '#fce7f3',
+                            500: '#ec4899', // Pink
+                            600: '#d946ef', // Fuchsia
+                            700: '#be185d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { 
+            background-color: #fdf2f8; 
+            -webkit-tap-highlight-color: transparent;
+        }
+        .card-shadow { 
+            box-shadow: 0 10px 25px -5px rgba(236, 72, 153, 0.1), 0 8px 10px -6px rgba(236, 72, 153, 0.1); 
+        }
+        .hidden-stage { 
+            display: none !important; 
+        }
+        .fade-in { 
+            animation: fadeIn 0.4s ease-in-out; 
+        }
+        @keyframes fadeIn {
+            0% { opacity: 0; transform: translateY(15px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        /* Lock font size to prevent iOS auto-zoom on focus */
+        select, input[type="text"], input[type="number"], input[type="tel"], textarea {
+            font-size: 16px !important; 
+        }
+        .custom-radio { cursor: pointer; }
+    </style>
+</head>
+<body class="text-gray-800 antialiased min-h-screen pb-12">
+
+<div class="max-w-md mx-auto relative px-4 sm:px-0 pt-6 transition-all duration-300">
+  
+    <!-- App Header & Hero Image -->
+    <div class="mb-6 text-center">
+        <div class="w-full h-48 sm:h-56 rounded-2xl bg-white shadow-sm overflow-hidden mb-4 relative drop-shadow-md">
+            <!-- Tempat gambar logo. Fallback ke ilustrasi SVG jika gambar tidak ditemukan. -->
+            <img src="hero-image.jpg" alt="IVA SEHATI Logo" class="w-full h-full object-cover" 
+                 onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 400 200\' width=\'100%\' height=\'100%\'><rect width=\'400\' height=\'200\' fill=\'%23fdf4ff\'/><circle cx=\'200\' cy=\'70\' r=\'40\' fill=\'%23fbcfe8\' opacity=\'0.6\'/><path d=\'M170 80 Q200 110 230 80\' stroke=\'%23ec4899\' stroke-width=\'4\' fill=\'none\' stroke-linecap=\'round\'/><text x=\'50%\' y=\'145\' text-anchor=\'middle\' fill=\'%23be185d\' font-family=\'sans-serif\' font-size=\'26px\' font-weight=\'bold\'>IVA SEHATI</text><text x=\'50%\' y=\'170\' text-anchor=\'middle\' fill=\'%239d174d\' font-family=\'sans-serif\' font-size=\'13px\' font-weight=\'500\'>Sehatkan Reproduksi Wanita Indonesia</text></svg>'">
+        </div>
+        <h1 class="text-2xl font-bold text-pink-600 tracking-tight">IVA SEHATI</h1>
+        <p class="text-sm text-gray-500 mt-1 font-medium">Skrining Triage Kanker Serviks Mandiri</p>
+    </div>
+
+    <!-- MAIN FORM SECTION -->
+    <form id="screeningForm" onsubmit="submitForm(event)" class="space-y-5 fade-in">
+        
+        <!-- Bagian 1: Identitas -->
+        <div class="bg-white rounded-2xl p-6 card-shadow border border-pink-50">
+            <h2 class="text-lg font-bold text-pink-600 mb-4 flex items-center">
+                <span class="bg-gradient-to-br from-pink-400 to-fuchsia-500 text-white w-7 h-7 rounded-full inline-flex items-center justify-center text-sm mr-3 shadow-sm">1</span>
+                Identitas Pasien
+            </h2>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Nama Lengkap / Inisial</label>
+                    <input type="text" id="nama" required placeholder="Masukkan nama..." class="w-full rounded-xl border border-gray-200 px-4 py-3 bg-gray-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-pink-400 focus:border-transparent transition-all">
+                </div>
+                <div class="flex gap-4">
+                    <div class="flex-1">
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Usia</label>
+                        <input type="number" id="usia" required min="10" max="100" placeholder="Tahun" class="w-full rounded-xl border border-gray-200 px-4 py-3 bg-gray-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-pink-400 transition-all">
+                    </div>
+                    <div class="flex-1">
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Status</label>
+                        <select id="status_pernikahan" required class="w-full rounded-xl border border-gray-200 px-4 py-3 bg-gray-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-pink-400 transition-all appearance-none cursor-pointer">
+                            <option value="">Pilih...</option>
+                            <option value="Menikah">Menikah</option>
+                            <option value="Belum Menikah">Belum Menikah</option>
+                            <option value="Janda">Janda</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Nomor HP</label>
+                    <input type="tel" id="nohp" required placeholder="Cth: 08123456789" class="w-full rounded-xl border border-gray-200 px-4 py-3 bg-gray-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-pink-400 transition-all">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Alamat Domisili</label>
+                    <textarea id="alamat" required rows="2" placeholder="Tuliskan alamat singkat..." class="w-full rounded-xl border border-gray-200 px-4 py-3 bg-gray-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-pink-400 transition-all"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bagian 2: Risiko Utama -->
+        <div class="bg-white rounded-2xl p-6 card-shadow border border-pink-50">
+            <h2 class="text-lg font-bold text-pink-600 mb-2 flex items-center">
+                <span class="bg-gradient-to-br from-pink-400 to-fuchsia-500 text-white w-7 h-7 rounded-full inline-flex items-center justify-center text-sm mr-3 shadow-sm">2</span>
+                Faktor Risiko Utama
+            </h2>
+            <div class="p-3 bg-pink-50 text-pink-700 rounded-xl mb-5 text-xs font-medium border border-pink-100 italic">
+                Mohon isi pertanyaan di bawah ini dengan sejujur-jujurnya. Data kerahasiaan Anda terjamin.
+            </div>
+            
+            <div class="space-y-6">
+                <!-- Q1 -->
+                <div>
+                    <p class="text-gray-800 font-medium text-sm mb-3">1. Apakah Ibu mulai berhubungan suami istri saat usia kurang dari 20 tahun?</p>
+                    <div class="flex gap-3">
+                        <label class="flex-1 custom-radio">
+                            <input type="radio" name="p2_1" value="2" class="peer sr-only" required>
+                            <div class="rounded-xl border border-gray-200 py-3 text-center peer-checked:bg-pink-500 peer-checked:border-pink-500 peer-checked:text-white hover:bg-pink-50/50 transition-all font-semibold text-sm shadow-sm">Ya</div>
+                        </label>
+                        <label class="flex-1 custom-radio">
+                            <input type="radio" name="p2_1" value="0" class="peer sr-only">
+                            <div class="rounded-xl border border-gray-200 py-3 text-center peer-checked:bg-gray-500 peer-checked:border-gray-500 peer-checked:text-white hover:bg-gray-50 transition-all font-semibold text-sm shadow-sm">Tidak</div>
+                        </label>
+                    </div>
+                </div>
+                <!-- Q2 -->
+                <div class="border-t border-gray-50 pt-5">
+                    <p class="text-gray-800 font-medium text-sm mb-3">2. Apakah Ibu atau suami pernah memiliki lebih dari satu pasangan?</p>
+                    <div class="flex gap-3">
+                        <label class="flex-1 custom-radio">
+                            <input type="radio" name="p2_2" value="2" class="peer sr-only" required>
+                            <div class="rounded-xl border border-gray-200 py-3 text-center peer-checked:bg-pink-500 peer-checked:border-pink-500 peer-checked:text-white hover:bg-pink-50/50 transition-all font-semibold text-sm shadow-sm">Ya</div>
+                        </label>
+                        <label class="flex-1 custom-radio">
+                            <input type="radio" name="p2_2" value="0" class="peer sr-only">
+                            <div class="rounded-xl border border-gray-200 py-3 text-center peer-checked:bg-gray-500 peer-checked:border-gray-500 peer-checked:text-white hover:bg-gray-50 transition-all font-semibold text-sm shadow-sm">Tidak</div>
+                        </label>
+                    </div>
+                </div>
+                <!-- Q3 -->
+                <div class="border-t border-gray-50 pt-5">
+                    <p class="text-gray-800 font-medium text-sm mb-3">3. Apakah Ibu pernah mengalami penyakit menular seksual (IMS)?</p>
+                    <div class="flex gap-3">
+                        <label class="flex-1 custom-radio">
+                            <input type="radio" name="p2_3" value="2" class="peer sr-only" required>
+                            <div class="rounded-xl border border-gray-200 py-3 text-center peer-checked:bg-pink-500 peer-checked:border-pink-500 peer-checked:text-white hover:bg-pink-50/50 transition-all font-semibold text-sm shadow-sm">Ya</div>
+                        </label>
+                        <label class="flex-1 custom-radio">
+                            <input type="radio" name="p2_3" value="0" class="peer sr-only">
+                            <div class="rounded-xl border border-gray-200 py-3 text-center peer-checked:bg-gray-500 peer-checked:border-gray-500 peer-checked:text-white hover:bg-gray-50 transition-all font-semibold text-sm shadow-sm">Tidak</div>
+                        </label>
+                    </div>
+                </div>
+                <!-- Q4 -->
+                <div class="border-t border-gray-50 pt-5">
+                    <p class="text-gray-800 font-medium text-sm mb-3">4. Apakah Ibu sering mengalami keputihan tidak normal (berbau, gatal, berwarna)?</p>
+                    <div class="flex gap-3">
+                        <label class="flex-1 custom-radio">
+                            <input type="radio" name="p2_4" value="2" class="peer sr-only" required>
+                            <div class="rounded-xl border border-gray-200 py-3 text-center peer-checked:bg-pink-500 peer-checked:border-pink-500 peer-checked:text-white hover:bg-pink-50/50 transition-all font-semibold text-sm shadow-sm">Ya</div>
+                        </label>
+                        <label class="flex-1 custom-radio">
+                            <input type="radio" name="p2_4" value="0" class="peer sr-only">
+                            <div class="rounded-xl border border-gray-200 py-3 text-center peer-checked:bg-gray-500 peer-checked:border-gray-500 peer-checked:text-white hover:bg-gray-50 transition-all font-semibold text-sm shadow-sm">Tidak</div>
+                        </label>
+                    </div>
+                </div>
+                <!-- Q5 -->
+                <div class="border-t border-gray-50 pt-5">
+                    <p class="text-gray-800 font-medium text-sm mb-3">5. Apakah Ibu pernah mengalami perdarahan di luar haid atau setelah berhubungan?</p>
+                    <div class="flex gap-3">
+                        <label class="flex-1 custom-radio">
+                            <input type="radio" name="p2_5" value="2" class="peer sr-only" required>
+                            <div class="rounded-xl border border-gray-200 py-3 text-center peer-checked:bg-pink-500 peer-checked:border-pink-500 peer-checked:text-white hover:bg-pink-50/50 transition-all font-semibold text-sm shadow-sm">Ya</div>
+                        </label>
+                        <label class="flex-1 custom-radio">
+                            <input type="radio" name="p2_5" value="0" class="peer sr-only">
+                            <div class="rounded-xl border border-gray-200 py-3 text-center peer-checked:bg-gray-500 peer-checked:border-gray-500 peer-checked:text-white hover:bg-gray-50 transition-all font-semibold text-sm shadow-sm">Tidak</div>
+                        </label>
+                    </div>
+                </div>
+                <!-- Q6 (Custom values: Belum=2, Pernah=0) -->
+                <div class="border-t border-gray-50 pt-5">
+                    <p class="text-gray-800 font-medium text-sm mb-3">6. Apakah Ibu pernah melakukan pemeriksaan IVA atau Pap smear?</p>
+                    <div class="flex gap-3">
+                        <label class="flex-1 custom-radio">
+                            <input type="radio" name="p2_6" value="2" class="peer sr-only" required>
+                            <div class="rounded-xl border border-gray-200 py-3 text-center peer-checked:bg-pink-500 peer-checked:border-pink-500 peer-checked:text-white hover:bg-pink-50/50 transition-all font-semibold text-sm shadow-sm">Belum Pernah</div>
+                        </label>
+                        <label class="flex-1 custom-radio">
+                            <input type="radio" name="p2_6" value="0" class="peer sr-only">
+                            <div class="rounded-xl border border-gray-200 py-3 text-center peer-checked:bg-gray-500 peer-checked:border-gray-500 peer-checked:text-white hover:bg-gray-50 transition-all font-semibold text-sm shadow-sm">Pernah</div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bagian 3: Risiko Sedang -->
+        <div class="bg-white rounded-2xl p-6 card-shadow border border-pink-50">
+            <h2 class="text-lg font-bold text-pink-600 mb-5 flex items-center">
+                <span class="bg-gradient-to-br from-pink-400 to-fuchsia-500 text-white w-7 h-7 rounded-full inline-flex items-center justify-center text-sm mr-3 shadow-sm">3</span>
+                Faktor Risiko Sedang
+            </h2>
+            <div class="space-y-6">
+                <!-- Q1 -->
+                <div>
+                    <p class="text-gray-800 font-medium text-sm mb-3">1. Apakah Ibu sudah melahirkan 3 kali atau lebih?</p>
+                    <div class="flex gap-3">
+                        <label class="flex-1 custom-radio">
+                            <input type="radio" name="p3_1" value="1" class="peer sr-only" required>
+                            <div class="rounded-xl border border-gray-200 py-3 text-center peer-checked:bg-pink-500 peer-checked:border-pink-500 peer-checked:text-white hover:bg-pink-50/50 transition-all font-semibold text-sm shadow-sm">Ya</div>
+                        </label>
+                        <label class="flex-1 custom-radio">
+                            <input type="radio" name="p3_1" value="0" class="peer sr-only">
+                            <div class="rounded-xl border border-gray-200 py-3 text-center peer-checked:bg-gray-500 peer-checked:border-gray-500 peer-checked:text-white hover:bg-gray-50 transition-all font-semibold text-sm shadow-sm">Tidak</div>
+                        </label>
+                    </div>
+                </div>
+                <!-- Q2 -->
+                <div class="border-t border-gray-50 pt-5">
+                    <p class="text-gray-800 font-medium text-sm mb-3">2. Apakah Ibu melahirkan anak pertama saat usia kurang dari 20 tahun?</p>
+                    <div class="flex gap-3">
+                        <label class="flex-1 custom-radio">
+                            <input type="radio" name="p3_2" value="1" class="peer sr-only" required>
+                            <div class="rounded-xl border border-gray-200 py-3 text-center peer-checked:bg-pink-500 peer-checked:border-pink-500 peer-checked:text-white hover:bg-pink-50/50 transition-all font-semibold text-sm shadow-sm">Ya</div>
+                        </label>
+                        <label class="flex-1 custom-radio">
+                            <input type="radio" name="p3_2" value="0" class="peer sr-only">
+                            <div class="rounded-xl border border-gray-200 py-3 text-center peer-checked:bg-gray-500 peer-checked:border-gray-500 peer-checked:text-white hover:bg-gray-50 transition-all font-semibold text-sm shadow-sm">Tidak</div>
+                        </label>
+                    </div>
+                </div>
+                <!-- Q3 -->
+                <div class="border-t border-gray-50 pt-5">
+                    <p class="text-gray-800 font-medium text-sm mb-3">3. Apakah Ibu menggunakan KB hormonal (pil/suntik/implan) lebih dari 5 tahun?</p>
+                    <div class="flex gap-3">
+                        <label class="flex-1 custom-radio">
+                            <input type="radio" name="p3_3" value="1" class="peer sr-only" required>
+                            <div class="rounded-xl border border-gray-200 py-3 text-center peer-checked:bg-pink-500 peer-checked:border-pink-500 peer-checked:text-white hover:bg-pink-50/50 transition-all font-semibold text-sm shadow-sm">Ya</div>
+                        </label>
+                        <label class="flex-1 custom-radio">
+                            <input type="radio" name="p3_3" value="0" class="peer sr-only">
+                            <div class="rounded-xl border border-gray-200 py-3 text-center peer-checked:bg-gray-500 peer-checked:border-gray-500 peer-checked:text-white hover:bg-gray-50 transition-all font-semibold text-sm shadow-sm">Tidak</div>
+                        </label>
+                    </div>
+                </div>
+                <!-- Q4 -->
+                <div class="border-t border-gray-50 pt-5">
+                    <p class="text-gray-800 font-medium text-sm mb-3">4. Apakah Ibu merokok atau sering terpapar asap rokok?</p>
+                    <div class="flex gap-3">
+                        <label class="flex-1 custom-radio">
+                            <input type="radio" name="p3_4" value="1" class="peer sr-only" required>
+                            <div class="rounded-xl border border-gray-200 py-3 text-center peer-checked:bg-pink-500 peer-checked:border-pink-500 peer-checked:text-white hover:bg-pink-50/50 transition-all font-semibold text-sm shadow-sm">Ya</div>
+                        </label>
+                        <label class="flex-1 custom-radio">
+                            <input type="radio" name="p3_4" value="0" class="peer sr-only">
+                            <div class="rounded-xl border border-gray-200 py-3 text-center peer-checked:bg-gray-500 peer-checked:border-gray-500 peer-checked:text-white hover:bg-gray-50 transition-all font-semibold text-sm shadow-sm">Tidak</div>
+                        </label>
+                    </div>
+                </div>
+                <!-- Q5 -->
+                <div class="border-t border-gray-50 pt-5">
+                    <p class="text-gray-800 font-medium text-sm mb-3">5. Apakah Ibu memiliki penyakit yang menurunkan daya tahan tubuh (misalnya HIV)?</p>
+                    <div class="flex gap-3">
+                        <label class="flex-1 custom-radio">
+                            <input type="radio" name="p3_5" value="1" class="peer sr-only" required>
+                            <div class="rounded-xl border border-gray-200 py-3 text-center peer-checked:bg-pink-500 peer-checked:border-pink-500 peer-checked:text-white hover:bg-pink-50/50 transition-all font-semibold text-sm shadow-sm">Ya</div>
+                        </label>
+                        <label class="flex-1 custom-radio">
+                            <input type="radio" name="p3_5" value="0" class="peer sr-only">
+                            <div class="rounded-xl border border-gray-200 py-3 text-center peer-checked:bg-gray-500 peer-checked:border-gray-500 peer-checked:text-white hover:bg-gray-50 transition-all font-semibold text-sm shadow-sm">Tidak</div>
+                        </label>
+                    </div>
+                </div>
+                <!-- Q6 -->
+                <div class="border-t border-gray-50 pt-5">
+                    <p class="text-gray-800 font-medium text-sm mb-3">6. Apakah Ibu merasa kesulitan menjaga kebersihan area kewanitaan?</p>
+                    <div class="flex gap-3">
+                        <label class="flex-1 custom-radio">
+                            <input type="radio" name="p3_6" value="1" class="peer sr-only" required>
+                            <div class="rounded-xl border border-gray-200 py-3 text-center peer-checked:bg-pink-500 peer-checked:border-pink-500 peer-checked:text-white hover:bg-pink-50/50 transition-all font-semibold text-sm shadow-sm">Ya</div>
+                        </label>
+                        <label class="flex-1 custom-radio">
+                            <input type="radio" name="p3_6" value="0" class="peer sr-only">
+                            <div class="rounded-xl border border-gray-200 py-3 text-center peer-checked:bg-gray-500 peer-checked:border-gray-500 peer-checked:text-white hover:bg-gray-50 transition-all font-semibold text-sm shadow-sm">Tidak</div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bagian 4: Penutup -->
+        <div class="bg-white rounded-2xl p-6 card-shadow border border-pink-50">
+            <h2 class="text-lg font-bold text-pink-600 mb-4 flex items-center">
+                <span class="bg-gradient-to-br from-pink-400 to-fuchsia-500 text-white w-7 h-7 rounded-full inline-flex items-center justify-center text-sm mr-3 shadow-sm">4</span>
+                Penutup & Kesediaan
+            </h2>
+            <div>
+                <p class="text-gray-800 font-medium text-sm mb-3">Dari hasil pengisian ini, apakah Ibu bersedia dilakukan pemeriksaan IVA jika dianjurkan oleh bidan / dokter?</p>
+                <div class="flex gap-3">
+                    <label class="flex-1 custom-radio">
+                        <input type="radio" name="p4_1" value="Bersedia" class="peer sr-only" required>
+                        <div class="rounded-xl border border-gray-200 py-3 text-center peer-checked:bg-pink-500 peer-checked:border-pink-500 peer-checked:text-white hover:bg-pink-50/50 transition-all font-semibold text-sm shadow-sm text-pink-600 peer-checked:text-white">Bersedia</div>
+                    </label>
+                    <label class="flex-1 custom-radio">
+                        <input type="radio" name="p4_1" value="Tidak" class="peer sr-only">
+                        <div class="rounded-xl border border-gray-200 py-3 text-center peer-checked:bg-gray-500 peer-checked:border-gray-500 peer-checked:text-white hover:bg-gray-50 transition-all font-semibold text-sm shadow-sm text-gray-500 peer-checked:text-white">Tidak Bersedia</div>
+                    </label>
+                </div>
+            </div>
+            
+            <div class="mt-8">
+                <button type="submit" id="submitBtn" class="w-full bg-gradient-to-r from-pink-500 to-fuchsia-600 text-white font-bold text-lg py-4 rounded-xl shadow-lg hover:shadow-xl hover:from-pink-600 hover:to-fuchsia-700 transform transition-all active:scale-95 flex justify-center items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" /></svg>
+                    Lihat Hasil Skrining
+                </button>
+            </div>
+        </div>
+    </form>
+
+
+    <!-- RESULT SECTION (Hidden Initially) -->
+    <div id="resultSection" class="hidden-stage space-y-6 fade-in pb-10">
+        
+        <!-- Summary Card -->
+        <div class="bg-white rounded-2xl p-6 shadow-xl border-t-8 relative overflow-hidden" id="resultCard">
+            
+            <!-- Graphic Background Decoration -->
+            <div class="absolute -right-10 -top-10 w-40 h-40 bg-pink-50 rounded-full opacity-50 blur-2xl"></div>
+            
+            <div class="text-center mb-6 relative z-10">
+                <h2 class="text-gray-400 text-xs font-bold uppercase tracking-widest mb-1">Hasil Triase Mandiri</h2>
+                <h3 class="text-2xl font-bold text-gray-800" id="resName">Nama Pasien</h3>
+            </div>
+            
+            <div class="flex justify-center mb-8 relative z-10">
+                <div class="w-32 h-32 rounded-full border-4 flex items-center justify-center flex-col bg-white shadow-inner" id="scoreCircle">
+                    <span class="text-5xl font-black" id="resScore">0</span>
+                    <span class="text-[10px] uppercase font-bold mt-1 tracking-widest text-gray-400">Total Skor</span>
+                </div>
+            </div>
+            
+            <div class="text-center rounded-xl p-5 mb-8 shadow-sm relative z-10" id="resAlertBox">
+                <div class="font-black text-2xl mb-3 tracking-wide" id="resCategory">Kategori</div>
+                <p class="text-sm leading-relaxed font-medium" id="resMessage">Pesan Rekomendasi</p>
+            </div>
+            
+            <!-- Edukasi -->
+            <div class="border border-pink-100/50 rounded-xl p-4 mb-8 bg-pink-50/30 relative z-10">
+                <h4 class="font-bold text-pink-700 flex items-center gap-2 mb-2 text-sm">
+                   <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" /></svg>
+                   Informasi Penting
+                </h4>
+                <p class="text-xs text-gray-600 leading-relaxed text-justify">
+                    Hasil skrining ini merupakan metode deteksi mandiri (triase) dan <strong>bukan</strong> diagnosis pasti. Segera konsultasikan ke bidan atau dokter Puskesmas terdekat apabila Ibu memiliki keluhan seputar reproduksi, terlepas dari hasil skor ini.
+                </p>
+            </div>
+
+            <button onclick="resetForm()" class="w-full bg-white border-2 border-gray-200 text-gray-600 font-bold py-4 rounded-xl hover:bg-gray-50 hover:text-gray-800 transition-all flex justify-center items-center gap-2 relative z-10 active:bg-gray-100">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd" /></svg>
+                Selesai / Kembali ke Awal
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function submitForm(event) {
+        event.preventDefault();
+        
+        // 1. Validasi Input HTML5 (memastikan yg attr 'required' telah diisi)
+        const form = document.getElementById('screeningForm');
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+        
+        // 2. Efek Visual Memproses
+        const btn = document.getElementById('submitBtn');
+        const originalBtnHTML = btn.innerHTML;
+        btn.innerHTML = `<svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Menghitung Skor...`;
+        btn.disabled = true;
+
+        // Berikan delay kecil untuk visual transition (simulasi kalkulasi)
+        setTimeout(() => {
+            
+            // 3. Kalkulasi Skor
+            let score = 0;
+            
+            // P2 (Risiko Utama): Bobot bergantung value yang sudah di setting (0 atau 2) di HTML
+            for(let i=1; i<=6; i++) {
+                let radioValue = document.querySelector(`input[name="p2_${i}"]:checked`);
+                if(radioValue) score += parseInt(radioValue.value);
+            }
+
+            // P3 (Risiko Sedang): Bobot 1 untuk Ya, 0 untuk Tidak
+            for(let i=1; i<=6; i++) {
+                let radioValue = document.querySelector(`input[name="p3_${i}"]:checked`);
+                if(radioValue) score += parseInt(radioValue.value);
+            }
+
+            // Ambil Nama
+            const name = document.getElementById('nama').value;
+
+            // 4. Update UI Result
+            document.getElementById('screeningForm').classList.add('hidden-stage');
+            document.getElementById('resultSection').classList.remove('hidden-stage');
+
+            document.getElementById('resName').innerText = name.toUpperCase();
+            document.getElementById('resScore').innerText = score;
+
+            // Variabel elemen DOM untuk warna badge & pesan
+            const resCard = document.getElementById('resultCard');
+            const scoreCircle = document.getElementById('scoreCircle');
+            const resAlertBox = document.getElementById('resAlertBox');
+            const resCategory = document.getElementById('resCategory');
+            const resMessage = document.getElementById('resMessage');
+
+            // Reset warna kelas agar rapi setiap transisi ulang
+            resCard.className = "bg-white rounded-2xl p-6 shadow-xl border-t-8 relative overflow-hidden transition-all duration-500 ease-out";
+            scoreCircle.className = "w-32 h-32 rounded-full border-4 flex items-center justify-center flex-col bg-white shadow-inner";
+            
+            if(score <= 2) {
+                // Risiko Rendah (Hijau)
+                resCard.classList.add("border-emerald-400");
+                scoreCircle.classList.add("border-emerald-400", "text-emerald-500");
+                resAlertBox.className = "text-center rounded-xl p-5 mb-8 shadow-sm relative z-10 bg-emerald-50 border border-emerald-100 text-emerald-800";
+                resCategory.className = "font-black text-2xl mb-2 tracking-wide uppercase text-emerald-700";
+                resCategory.innerText = "Risiko Rendah";
+                resMessage.innerHTML = "Paparan HPV rendah.<br>Tingkatkan edukasi dan terus lakukan skrining rutin sesuai anjuran bidan/dokter.";
+            } else if(score <= 5) {
+                // Risiko Sedang (Oranye)
+                resCard.classList.add("border-orange-400");
+                scoreCircle.classList.add("border-orange-400", "text-orange-500");
+                resAlertBox.className = "text-center rounded-xl p-5 mb-8 shadow-sm relative z-10 bg-orange-50 border border-orange-100 text-orange-900";
+                resCategory.className = "font-black text-2xl mb-2 tracking-wide uppercase text-orange-600";
+                resCategory.innerText = "Risiko Sedang";
+                resMessage.innerText = "Ada sedikit kombinasi faktor, risiko Anda meningkat. Sangat dianjurkan untuk segera menjadwalkan IVA test di Puskesmas.";
+            } else {
+                // Risiko Tinggi (Merah)
+                resCard.classList.add("border-rose-600");
+                scoreCircle.classList.add("border-rose-600", "text-rose-600");
+                resAlertBox.className = "text-center rounded-xl p-5 mb-8 shadow-sm relative z-10 bg-rose-50 border border-rose-100 text-rose-900";
+                resCategory.className = "font-black text-2xl mb-2 tracking-wide uppercase text-rose-700";
+                resCategory.innerText = "Risiko Tinggi";
+                resMessage.innerHTML = "Banyak faktor kuat mendeteksi risiko tinggi.<br><strong>SANGAT DIANJURKAN untuk SEGERA</strong> melakukan IVA test / pemeriksaan leher rahim ke fasilitas kesehatan terdekat.";
+            }
+
+            // Scroll ke atas dengan halus
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            // Kembalikan state button form
+            btn.innerHTML = originalBtnHTML;
+            btn.disabled = false;
+            
+        }, 800); // 800ms loading effect
+    }
+
+    function resetForm() {
+        // Reset isi input html
+        document.getElementById('screeningForm').reset();
+        
+        // Sembunyikan hasil, tampilkan form
+        document.getElementById('resultSection').classList.add('hidden-stage');
+        document.getElementById('screeningForm').classList.remove('hidden-stage');
+        
+        // Scroll back to top
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+</script>
+</body>
+</html>
